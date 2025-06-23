@@ -6,7 +6,6 @@ import asyncHandler from "../utils/asyncHandler";
 import { getAuth, clerkClient } from "@clerk/express";
 import { GoogleGenAI } from "@google/genai";
 import { addTodoToCalendar, updateTodoInCalendar, deleteTodoFromCalendar } from "../services/googleCalendar";
-import { title } from "process";
 
 
 type SubTodoInput = {
