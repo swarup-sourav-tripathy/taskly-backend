@@ -2,29 +2,25 @@ import express, { Express } from "express";
 import cookieParser from "cookie-parser";
 import cors from "cors";
 import { webHookEndPoint } from "./controller/user.controller";
-
-const app: Express = express();
-
-app.post("/api/v1/taskly/user/webhook", express.raw({ type: 'application/json' }), webHookEndPoint);
-
-app.use(
-  cors({
-    origin: process.env.CORS_ORIGIN,
-    credentials: true,
-  })
-);
-
-app.use(express.json({ limit: "100kb" }));
-app.use(express.urlencoded({ extended: true, limit: "100kb" }));
-app.use(express.static("public"));
-app.use(cookieParser()) 
-
 import todoRouter from "./router/todo.route"
 import subtodoRouter from "./router/subtodo.route"
 
-app.use("/api/v1/taskly/todo" , todoRouter);
-app.use("/api/v1/taskly/subtodo" , subtodoRouter);
+const app: Express = express();
 
+// app.post("/api/v1/taskly/user/webhook", 
+//     express.raw({ type: "application/json" }), 
+//     webHookEndPoint
+// );
+
+app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
+app.use(express.json({ limit: "100kb" }));
+app.use(express.urlencoded({ extended: true, limit: "100kb" }));
+app.use(cookieParser());
+app.use(express.static("public"));
+
+
+app.use("/api/v1/taskly/todo", todoRouter);
+app.use("/api/v1/taskly/subtodo", subtodoRouter);
 
 
 export default app;

@@ -19,14 +19,6 @@ const addSubTodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const { subtodo, todoId } = req.body;
         if (!subtodo || !todoId) {
@@ -36,7 +28,7 @@ const addSubTodo = asyncHandler(async (req: Request, res: Response) => {
         const todo = await prisma.todo.findUnique({
             where: {
                 id: todoId,
-                userId: user.id
+                userId: userId
             }
         })
         if (!todo) {
@@ -90,18 +82,11 @@ const editSubTodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
+    
         const todo = await prisma.todo.findUnique({
             where: {
                 id: todoId,
-                userId: user.id
+                userId: userId
             }
         })
         if (!todo) {
@@ -143,18 +128,11 @@ const deleteSubTodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
+       
         const todo = await prisma.todo.findUnique({
             where: {
                 id: todoId,
-                userId: user.id
+                userId: userId
             }
         });
         if (!todo) {
@@ -223,18 +201,11 @@ const toggleSubTodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
+       
         const todo = await prisma.todo.findUnique({
             where: {
                 id: todoId,
-                userId: user.id
+                userId: userId
             }
         });
         if (!todo) {
@@ -272,17 +243,7 @@ const maintainOrderOfSubtodo = asyncHandler(async (req: Request, res: Response) 
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
+        
 
         const { subtodos, todoId } = req.body;
 
@@ -316,17 +277,6 @@ const getSubtodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const { todoId } = req.params;
 
@@ -354,14 +304,6 @@ const addSubTodos = asyncHandler(async (req: Request, res: Response) => {
         const { userId } = getAuth(req)
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
-        }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
         }
 
         const { todoId } = req.params;

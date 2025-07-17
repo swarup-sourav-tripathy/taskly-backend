@@ -38,22 +38,9 @@ const addTodoAndSubTodo = asyncHandler(async (req: Request, res: Response) => {
         // console.log(req.originalUrl,"url");
 
         const { userId } = getAuth(req)
-        // console.log(userId, 'userId');
 
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
-        }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
         }
 
         const { todo, date, time, category, subtodos, starred } = req.body
@@ -78,11 +65,7 @@ const addTodoAndSubTodo = asyncHandler(async (req: Request, res: Response) => {
                 categories: [...category],
                 starredTask: starred,
                 order: newTodoOrder,
-                user: {
-                    connect: {
-                        id: user.id
-                    }
-                },
+                userId,
                 completed: false,
                 completedDate: null
             }
@@ -157,17 +140,6 @@ const editTitle = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const { title, todoId } = req.body;
         if (!title || !todoId) {
@@ -175,7 +147,7 @@ const editTitle = asyncHandler(async (req: Request, res: Response) => {
         }
 
         const updatedTodo = await prisma.todo.update({
-            where: { id: todoId, userId: user.id },
+            where: { id: todoId, userId: userId },
             data: { title },
         });
 
@@ -212,18 +184,6 @@ const updateTodoTimeFeatures = asyncHandler(async (req: Request, res: Response) 
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const { date, time } = req.body
         const { todoId } = req.params
@@ -240,7 +200,7 @@ const updateTodoTimeFeatures = asyncHandler(async (req: Request, res: Response) 
         const updatedTodo = await prisma.todo.update({
             where: {
                 id: todoId,
-                userId: user.id
+                userId: userId
             },
             data: {
                 date: date,
@@ -280,17 +240,6 @@ const updateTodoCategoryFeatures = asyncHandler(async (req: Request, res: Respon
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const { category } = req.body
         const { todoId } = req.params
@@ -305,7 +254,7 @@ const updateTodoCategoryFeatures = asyncHandler(async (req: Request, res: Respon
         const updatedCategoryTodo = await prisma.todo.update({
             where: {
                 id: todoId,
-                userId: user.id
+                userId: userId
             },
             data: {
                 categories: category
@@ -342,17 +291,6 @@ const updateStarredTodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const { starredTask, todoId } = req.body;
 
@@ -366,7 +304,7 @@ const updateStarredTodo = asyncHandler(async (req: Request, res: Response) => {
         const updatedStarredTaskTodo = await prisma.todo.update({
             where: {
                 id: todoId,
-                userId: user.id
+                userId: userId
             },
             data: {
                 starredTask: starredTask
@@ -386,7 +324,6 @@ const updateStarredTodo = asyncHandler(async (req: Request, res: Response) => {
     }
 })
 
-
 const deleteTodo = asyncHandler(async (req: Request, res: Response) => {
     try {
         const { userId } = getAuth(req)
@@ -394,17 +331,6 @@ const deleteTodo = asyncHandler(async (req: Request, res: Response) => {
 
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
-        }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
         }
 
         const { todoId } = req.params;
@@ -472,21 +398,10 @@ const getTodos = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const allTodos = await prisma.todo.findMany({
             where: {
-                userId: user.id
+                userId: userId
             },
             orderBy: {
                 order: 'asc'
@@ -511,21 +426,10 @@ const getStarredTodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const allStarredTodos = await prisma.todo.findMany({
             where: {
-                userId: user.id,
+                userId: userId,
                 starredTask: true,
             },
             orderBy: {
@@ -550,17 +454,6 @@ const getCategoryTodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const { category } = req.params;
         console.log(category, "ct");
@@ -572,7 +465,7 @@ const getCategoryTodo = asyncHandler(async (req: Request, res: Response) => {
 
         const categoryTodos = await prisma.todo.findMany({
             where: {
-                userId: user.id,
+                userId: userId,
                 categories: {
                     has: `${category}`
                 }
@@ -601,17 +494,6 @@ const maitainOrderOfTodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-
-        console.log(user, 'us');
-
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const { todos } = req.body;
 
@@ -623,7 +505,7 @@ const maitainOrderOfTodo = asyncHandler(async (req: Request, res: Response) => {
 
 
                 prisma.todo.update({
-                    where: { id: todo.id, userId: user.id },
+                    where: { id: todo.id, userId: userId },
                     data: { order: todo.order }
                 })
             )
@@ -658,18 +540,11 @@ const toggleTodo = asyncHandler(async (req: Request, res: Response) => {
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
+
         const todo = await prisma.todo.findUnique({
             where: {
                 id: todoId,
-                userId: user.id
+                userId: userId
             }
         });
         if (!todo) {
@@ -679,7 +554,7 @@ const toggleTodo = asyncHandler(async (req: Request, res: Response) => {
         const updatedTodo = await prisma.todo.update({
             where: {
                 id: todoId,
-                userId: user.id
+                userId: userId
             },
             data: {
                 completed: completionStatus,
@@ -717,14 +592,7 @@ const getWeeklyCompletedTodoCount = asyncHandler(async (req: Request, res: Respo
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
+
 
         const now = new Date();
         const startOfWeek = new Date(now);
@@ -735,7 +603,7 @@ const getWeeklyCompletedTodoCount = asyncHandler(async (req: Request, res: Respo
 
         const completedTodos = await prisma.todo.findMany({
             where: {
-                userId: user.id,
+                userId: userId,
                 completed: true,
                 completedDate: {
                     gte: startOfWeek,
@@ -782,24 +650,16 @@ const getUncompletedTodoCount = asyncHandler(async (req: Request, res: Response)
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const totalCompletedTodos = await prisma.todo.count({
-            where: { userId: user.id, completed: true }
+            where: { userId: userId, completed: true }
         });
 
         const uncompletedByCategory = await Promise.all(
             categories.map(category =>
                 prisma.todo.count({
                     where: {
-                        userId: user.id,
+                        userId: userId,
                         categories: {
                             has: category
                         },
@@ -810,7 +670,7 @@ const getUncompletedTodoCount = asyncHandler(async (req: Request, res: Response)
         );
 
         const totalUncompletedTodos = await prisma.todo.count({
-            where: { userId: user.id, completed: false }
+            where: { userId: userId, completed: false }
         });
 
         const categoryData = categories.map((category, index) => ({
@@ -841,14 +701,6 @@ const getUncompletedTodoDate = asyncHandler(async (req: Request, res: Response) 
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
         }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
-        }
 
         const { date, month, year } = req.query
 
@@ -870,7 +722,7 @@ const getUncompletedTodoDate = asyncHandler(async (req: Request, res: Response) 
 
         const unCompletedTodos = await prisma.todo.findMany({
             where: {
-                userId: user.id,
+                userId: userId,
                 completed: false,
                 date: {
                     gte: startDate,
@@ -894,14 +746,6 @@ const suggestSubtodos = asyncHandler(async (req: Request, res: Response) => {
         const { userId } = getAuth(req);
         if (!userId) {
             throw new ApiError(401, "Unauthorized access");
-        }
-        const user = await prisma.user.findUnique({
-            where: {
-                id: userId
-            }
-        })
-        if (!user) {
-            throw new ApiError(404, "User not found");
         }
 
         const { todo } = req.body
