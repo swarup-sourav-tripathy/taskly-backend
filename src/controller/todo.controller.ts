@@ -5,7 +5,7 @@ import { Request, Response } from "express";
 import asyncHandler from "../utils/asyncHandler";
 import { getAuth, clerkClient } from "@clerk/express";
 import { GoogleGenAI } from "@google/genai";
-import { addTodoToCalendar, updateTodoInCalendar, deleteTodoFromCalendar } from "../services/googleCalendar";
+//import { addTodoToCalendar, updateTodoInCalendar, deleteTodoFromCalendar } from "../services/googleCalendar";
 
 
 type SubTodoInput = {
@@ -116,7 +116,7 @@ const addTodoAndSubTodo = asyncHandler(async (req: Request, res: Response) => {
             categories: newTodo.categories
         }
 
-        await addTodoToCalendar(userId, calendarTodo)
+        //await addTodoToCalendar(userId, calendarTodo)
 
         return res.status(201).json(new ApiResponse(201, {
             message: "Todo created successfully",
@@ -164,7 +164,7 @@ const editTitle = asyncHandler(async (req: Request, res: Response) => {
             completed: updatedTodo.completed
         }
 
-        await updateTodoInCalendar(userId, calendarTodo)
+        //await updateTodoInCalendar(userId, calendarTodo)
 
         return res
             .status(201)
@@ -221,7 +221,7 @@ const updateTodoTimeFeatures = asyncHandler(async (req: Request, res: Response) 
             completed: updatedTodo.completed
         }
 
-        await updateTodoInCalendar(userId, calendarTodo)
+        //await updateTodoInCalendar(userId, calendarTodo)
 
         return res.status(201)
             .json(new ApiResponse(201, updatedTodo, "Todo updated successfully."))
@@ -274,7 +274,7 @@ const updateTodoCategoryFeatures = asyncHandler(async (req: Request, res: Respon
             completed: updatedCategoryTodo.completed
         }
 
-        await updateTodoInCalendar(userId, calendarTodo)
+        //await updateTodoInCalendar(userId, calendarTodo)
 
         return res.status(201).json(new ApiResponse(201, updatedCategoryTodo, "Category updated Sucessfully."))
     } catch (error: any) {
@@ -378,7 +378,7 @@ const deleteTodo = asyncHandler(async (req: Request, res: Response) => {
             });
         });
 
-        await deleteTodoFromCalendar(userId, todoId)
+        //await deleteTodoFromCalendar(userId, todoId)
 
         return res.status(200).json(
             new ApiResponse(200, null, "Todo deleted successfully and order updated")
@@ -575,7 +575,7 @@ const toggleTodo = asyncHandler(async (req: Request, res: Response) => {
             completed: updatedTodo.completed
         }
 
-        await updateTodoInCalendar(userId, calendarTodo)
+        //await updateTodoInCalendar(userId, calendarTodo)
 
         return res.status(200)
             .json(new ApiResponse(200, updatedTodo, "SubTodo toggled successfully"));
