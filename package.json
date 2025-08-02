@@ -1,10 +1,10 @@
 {
   "name": "boilerplate",
   "version": "1.0.0",
-  "main": "dist/index.js",
+  "main": "src/index.ts",
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "build": "echo 'No build needed with ts-node'",
+    "start": "ts-node src/index.ts",
     "dev": "ts-node src/index.ts",
     "postinstall": "prisma generate"
   },
@@ -12,22 +12,16 @@
   "author": "",
   "license": "ISC",
   "description": "",
-  "devDependencies": {
-    "@types/cookie-parser": "^1.4.8",
-    "@types/cors": "^2.8.17",
-    "@types/express": "^5.0.0",
-    "@types/node": "^22.10.5",
-    "@vercel/node": "^5.3.0",
-    "nodemon": "^3.1.9",
-    "prisma": "^6.3.1",
-    "ts-node": "^10.9.2"
-  },
   "dependencies": {
     "@clerk/clerk-sdk-node": "^5.1.6",
     "@clerk/express": "^1.4.19",
     "@google-cloud/local-auth": "^3.0.1",
     "@google/genai": "^1.5.1",
     "@prisma/client": "^6.3.1",
+    "@types/cookie-parser": "^1.4.8",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^5.0.0",
+    "@types/node": "^22.10.5",
     "bcrypt": "^5.1.1",
     "cookie-parser": "^1.4.7",
     "cors": "^2.8.5",
@@ -37,9 +31,12 @@
     "googleapis": "^150.0.1",
     "jsonwebtoken": "^9.0.2",
     "localtunnel": "^2.0.2",
+    "nodemon": "^3.1.9",
+    "prisma": "^6.3.1",
     "serverless-http": "^3.2.0",
     "svix": "^1.65.0",
-    "zod": "^3.24.1",
-    "typescript": "^5.7.3"
+    "ts-node": "^10.9.2",
+    "typescript": "^5.7.3",
+    "zod": "^3.24.1"
   }
 }
