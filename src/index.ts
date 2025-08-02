@@ -3,7 +3,6 @@ import app from "./app";
 import { clerkMiddleware } from '@clerk/express'
 import { ClerkExpressWithAuth } from "@clerk/clerk-sdk-node";
 
-
 dotenv.config({
   path: ".env",
 });
@@ -18,6 +17,9 @@ app.on("error", (error) => {
   throw error;
 });
 
-app.listen(process.env.PORT, () => {
-  console.log(`App listening on: ${process.env.PORT} PORT Number`);
+// Use PORT from environment or default to 8000
+const PORT = process.env.PORT || 8000;
+
+app.listen(PORT, () => {
+  console.log(`App listening on: ${PORT} PORT Number`);
 });
