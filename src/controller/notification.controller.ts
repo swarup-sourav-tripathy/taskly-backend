@@ -7,19 +7,21 @@ export const connectToSSE = async (req: Request, res: Response) => {
     try {
         let userId: string | null = null;
 
+        // 1. Try to get userId using Clerk middleware (for dev/local support)
         const authResult = getAuth(req);
         userId = authResult.userId;
 
+        // 2. Fallback to token in query param (for deployed SSE support)
         if (!userId && req.query.token) {
             try {
-                const payload = await verifyToken(req.query.token as string, {
+                const { payload } = await verifyToken(req.query.token as string, {
                     secretKey: process.env.CLERK_SECRET_KEY
                 });
-                userId = payload.sub;
-            } catch (error) {
-                console.error("Token verification failed:", error);
+                userId = (payload as { sub: string }).sub;
+            } catch (err) {
+                console.error("❌ Invalid Clerk token for SSE:", err);
                 if (!res.headersSent) {
-                    res.status(401).json({ error: "Invalid token" });
+                    return res.status(401).json({ error: "Unauthorized: Invalid token" });
                 }
                 return;
             }
@@ -27,45 +29,44 @@ export const connectToSSE = async (req: Request, res: Response) => {
 
         if (!userId) {
             if (!res.headersSent) {
-                res.status(401).json({ error: "Unauthorized - No valid authentication found" });
+                return res.status(401).json({ error: "Unauthorized: No userId found" });
             }
             return;
         }
 
-        // Important: Don't send any response before this point
-        // The SSE manager will handle all response writing
         sseManager.addClient(userId, res);
 
-    } catch (error) {
-        console.error("SSE connection error:", error);
+    } catch (err) {
+        console.error("❌ SSE connection error:", err);
         if (!res.headersSent) {
-            res.status(500).json({ error: "Internal server error" });
+            res.status(500).json({ error: "Internal server error during SSE connection" });
         }
     }
 };
+
 
 // notification.controller.ts
 export const sendTestNotification = async (req: Request, res: Response) => {
     try {
         const { userId } = getAuth(req);
-        
+
         if (!userId) {
             res.status(401).json({ error: "Unauthorized" });
             return;
         }
 
         console.log(`📧 Manual test notification requested by user ${userId}`);
-        
+
         const sent = sseManager.sendTestNotification(userId);
-        
-        res.json({ 
-            success: sent, 
+
+        res.json({
+            success: sent,
             message: sent ? "Test notification sent successfully" : "Failed to send test notification",
             userId: userId,
             connectedClients: sseManager.getConnectedClientsCount(),
             clientStatus: sseManager.getClientStatus(userId)
         });
-        
+
     } catch (error) {
         console.error("Error sending test notification:", error);
         res.status(500).json({ error: "Failed to send test notification" });

@@ -1,9 +1,10 @@
 import { Router } from "express";
 import { connectToSSE } from "../controller/notification.controller";
-import { requireAuth } from "@clerk/express";
 
 const router = Router();
 
-router.get("/notifications",requireAuth() ,  connectToSSE);
+router.get("/notifications", (req, res) => {
+  Promise.resolve(connectToSSE(req, res));
+});
 
 export default router;
