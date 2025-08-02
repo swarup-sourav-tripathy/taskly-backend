@@ -1,28 +1,15 @@
 {
   "compilerOptions": {
-    /* Visit https://aka.ms/tsconfig to read more about this file */
-
-    /* Language and Environment */
     "target": "es2016",
-
-    /* Modules */
     "module": "commonjs",
     "rootDir": "./src",
+    "outDir": "./dist",
     "moduleResolution": "node",
     "resolveJsonModule": true,
-
-    /* Emit */
-    "outDir": "./dist",
-
-    /* Interop Constraints */
     "allowSyntheticDefaultImports": true,
     "esModuleInterop": true,
     "forceConsistentCasingInFileNames": true,
-
-    /* Type Checking */
     "strict": true,
-
-    /* Completeness */
     "skipLibCheck": true
   },
   "include": ["src/**/*"],
