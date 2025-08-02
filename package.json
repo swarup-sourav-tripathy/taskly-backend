@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "main": "dist/index.js",
   "scripts": {
-    "build": "tsc",
-    "start": "node dist/index.js",
+    "build": "tsc && ls -la dist/",
+    "start": "ls -la && node dist/index.js",
     "dev": "ts-node src/index.ts",
     "postinstall": "prisma generate"
   },
