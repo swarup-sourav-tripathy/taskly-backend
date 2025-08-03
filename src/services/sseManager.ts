@@ -339,7 +339,7 @@ class SSEManager {
                 if (minutesDiff === 5) {
                     const notificationKey = `${todo.id}-reminder-5`;
                     if (!this.sentNotifications.has(notificationKey)) {
-                         notification = {
+                        notification = {
                             id: todo.id,
                             title: todo.title,
                             message: `Reminder: "${todo.title}" is due in 5 minutes at ${todo.time}`,

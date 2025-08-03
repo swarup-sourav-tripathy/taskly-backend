@@ -1,69 +1,56 @@
 import { Request, Response } from "express";
+import { getAuth } from "@clerk/express";
 import { verifyToken } from "@clerk/express";
 import { sseManager } from "../services/sseManager";
 
 export const connectToSSE = async (req: Request, res: Response) => {
     try {
-        let userId: string | null = null;
 
-        // 2. Fallback to token in query param (for deployed SSE support)
+        const token = req.query.token as string;
+        console.log(token, "token from query");
+        
+        if (!token) {
+            res.status(401).json({ message: "Token missing" });
+            return;
+        }
+
+        const fakeReq: any = {
+            headers: {
+                authorization: `Bearer ${token}`,
+            },
+        };
+
+
+        let { userId } = getAuth(fakeReq);
+        console.log(userId, "userId from notification");
+
+
         if (!userId && req.query.token) {
             try {
-                const { payload } = await verifyToken(req.query.token as string, {
+                // Verify token from query parameter using Clerk's verifyToken
+                const payload = await verifyToken(req.query.token as string, {
                     secretKey: process.env.CLERK_SECRET_KEY
                 });
-                userId = (payload as { sub: string }).sub;
-            } catch (err) {
-                console.error("❌ Invalid Clerk token for SSE:", err);
-                if (!res.headersSent) {
-                    return res.status(401).json({ error: "Unauthorized: Invalid token" });
-                }
+                userId = payload.sub;
+            } catch (error) {
+                console.error("Token verification failed:", error);
+                res.status(401).json({ error: "Invalid token" });
                 return;
             }
         }
 
         if (!userId) {
-            if (!res.headersSent) {
-                return res.status(401).json({ error: "Unauthorized: No userId found" });
-            }
+            res.status(401).json({ error: "Unauthorized - No valid authentication found" });
             return;
         }
 
+        // Add client to SSE manager
         sseManager.addClient(userId, res);
 
-    } catch (err) {
-        console.error("❌ SSE connection error:", err);
+    } catch (error) {
+        console.error("SSE connection error:", error);
         if (!res.headersSent) {
-            res.status(500).json({ error: "Internal server error during SSE connection" });
+            res.status(500).json({ error: "Internal server error" });
         }
     }
 };
-
-
-// notification.controller.ts
-// export const sendTestNotification = async (req: Request, res: Response) => {
-//     try {
-//         const { userId } = getAuth(req);
-
-//         if (!userId) {
-//             res.status(401).json({ error: "Unauthorized" });
-//             return;
-//         }
-
-//         console.log(`📧 Manual test notification requested by user ${userId}`);
-
-//         const sent = sseManager.sendTestNotification(userId);
-
-//         res.json({
-//             success: sent,
-//             message: sent ? "Test notification sent successfully" : "Failed to send test notification",
-//             userId: userId,
-//             connectedClients: sseManager.getConnectedClientsCount(),
-//             clientStatus: sseManager.getClientStatus(userId)
-//         });
-
-//     } catch (error) {
-//         console.error("Error sending test notification:", error);
-//         res.status(500).json({ error: "Failed to send test notification" });
-//     }
-// };
