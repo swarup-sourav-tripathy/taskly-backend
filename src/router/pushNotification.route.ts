@@ -6,5 +6,4 @@ const router = Router();
 router.post("/subscribe", subscribeToPush);
 router.post("/test", sendTestPush);
 
-
 export default router;
