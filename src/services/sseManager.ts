@@ -1,6 +1,7 @@
 // services/sseManager.ts - DEBUGGED VERSION
 import { Response } from 'express';
 import prisma from '../utils/prisma';
+import { sendPushNotification } from './pushManager';
 
 type TodoNotification = {
     id: string;
@@ -173,6 +174,16 @@ class SSEManager {
             },
             timestamp: new Date().toISOString()
         }, 'notification');
+
+        sendPushNotification(userId, {
+            title: notification.title,
+            body: notification.message,
+            data: {
+                id: notification.id,
+                type: notification.type,
+                categories: notification.categories
+            }
+        }).catch(err => console.error("Push send failed:", err));
 
         if (sent) {
             console.log(`✅ Successfully sent browser notification for "${notification.title}" (${notification.type}) to user ${userId}`);

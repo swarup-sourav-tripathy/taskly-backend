@@ -37,3 +37,12 @@ model SubTodo{
   todoId String
   createdAt DateTime @default(now())
 }
+
+model PushSubscription {
+  id        String   @id @default(cuid()) @map("_id")
+  userId    String
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now())
+}
