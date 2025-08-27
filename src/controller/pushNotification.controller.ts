@@ -18,8 +18,6 @@ export const subscribeToPush = async (req: Request, res: Response): Promise<void
     const subscription = req.body;
     await saveSubscription(userId, subscription);
 
-    console.log("Push subscription saved for user:", userId);
-
     res.json({ success: true });
   } catch (err) {
     console.error("Push subscribe error:", err);
@@ -35,7 +33,6 @@ export const sendTestPush = async (req: Request, res: Response): Promise<void> =
     const payload = { title: "Test", message };
 
     console.log("Sending test push:", payload);
-
     await sendPushNotification(userId, payload);
 
     res.json({ success: true });
