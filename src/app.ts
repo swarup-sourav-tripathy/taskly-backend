@@ -14,7 +14,11 @@ const app: Express = express();
 //     webHookEndPoint
 // );
 
-app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
+// Normalize CORS origin (strip trailing slash) to avoid exact-match mismatches
+const rawCorsOrigin = process.env.CORS_ORIGIN || "*";
+const normalizedCorsOrigin = typeof rawCorsOrigin === 'string' ? rawCorsOrigin.replace(/\/$/, '') : rawCorsOrigin;
+console.log('CORS origin set to:', normalizedCorsOrigin);
+app.use(cors({ origin: normalizedCorsOrigin, credentials: true }));
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(cookieParser());

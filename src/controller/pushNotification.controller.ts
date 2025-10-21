@@ -4,7 +4,7 @@ import { saveSubscription, sendPushNotification } from "../services/pushManager"
 
 export const subscribeToPush = async (req: Request, res: Response): Promise<void> => {
   try {
-    res.setHeader("Access-Control-Allow-Origin", "https://tasklyyy.netlify.app/");
+    res.setHeader("Access-Control-Allow-Origin", "https://tasklyyy.netlify.app");
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 
@@ -60,7 +60,7 @@ export const subscribeToPush = async (req: Request, res: Response): Promise<void
 
 export const sendTestPush = async (req: Request, res: Response): Promise<void> => {
   try {
-    res.setHeader("Access-Control-Allow-Origin", "https://tasklyyy.netlify.app/");
+    res.setHeader("Access-Control-Allow-Origin", "https://tasklyyy.netlify.app");
     res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
     res.setHeader("Access-Control-Allow-Headers", "Content-Type, Authorization");
 

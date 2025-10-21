@@ -45,7 +45,7 @@ class SSEManager {
             'Content-Type': 'text/event-stream',
             'Cache-Control': 'no-cache, no-store, must-revalidate',
             'Connection': 'keep-alive',
-            'Access-Control-Allow-Origin': 'https://tasklyyy.netlify.app/',
+            'Access-Control-Allow-Origin': 'https://tasklyyy.netlify.app',
             'X-Accel-Buffering': 'no',
             'Transfer-Encoding': 'chunked'
         });
