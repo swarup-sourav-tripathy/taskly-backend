@@ -27,28 +27,52 @@ export const saveSubscription = async (userId: string, subscription: any) => {
 };
 
 export const sendPushNotification = async (userId: string, payload: any) => {
-  const subs = await prisma.pushSubscription.findMany({ where: { userId } });
-  if (!subs.length) {
-    console.warn("No push subscriptions for user:", userId);
-    return [];
-  }
+  try {
+    const subs = await prisma.pushSubscription.findMany({ where: { userId } });
+    if (!subs.length) {
+      console.warn(`No push subscriptions found for user: ${userId}`);
+      return [];
+    }
 
-  const stringPayload = JSON.stringify(payload);
+    const stringPayload = JSON.stringify(payload);
+    console.log(`Sending push notification to ${subs.length} subscription(s) for user: ${userId}`);
 
-  const notifications = subs.map((sub) =>
-    webpush.sendNotification(
-      {
-        endpoint: sub.endpoint,
-        keys: { p256dh: sub.p256dh, auth: sub.auth },
-      },
-      stringPayload
-    ).catch(async (err: any) => {
-      console.error("Push delivery error:", err.statusCode, err.body);
-      if (err.statusCode === 410 || err.statusCode === 404) {
-        await prisma.pushSubscription.delete({ where: { endpoint: sub.endpoint } });
+    const notifications = subs.map(async (sub) => {
+      try {
+        return await webpush.sendNotification(
+          {
+            endpoint: sub.endpoint,
+            keys: { p256dh: sub.p256dh, auth: sub.auth },
+          },
+          stringPayload
+        );
+      } catch (err: any) {
+        console.error(`Push delivery error for subscription ${sub.endpoint}:`, {
+          statusCode: err.statusCode,
+          body: err.body,
+          message: err.message
+        });
+        
+        // Remove invalid subscriptions
+        if (err.statusCode === 410 || err.statusCode === 404) {
+          console.log(`Removing invalid subscription: ${sub.endpoint}`);
+          await prisma.pushSubscription.delete({ where: { endpoint: sub.endpoint } });
+        }
+        
+        throw err; // Re-throw to be caught by Promise.allSettled
       }
-    })
-  );
+    });
 
-  return Promise.allSettled(notifications);
+    const results = await Promise.allSettled(notifications);
+    
+    const successCount = results.filter(r => r.status === 'fulfilled').length;
+    const failureCount = results.filter(r => r.status === 'rejected').length;
+    
+    console.log(`Push notification results: ${successCount} successful, ${failureCount} failed`);
+    
+    return results;
+  } catch (error) {
+    console.error("Error in sendPushNotification:", error);
+    throw error;
+  }
 };

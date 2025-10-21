@@ -18,13 +18,36 @@ app.use(cors({ origin: process.env.CORS_ORIGIN, credentials: true }));
 app.use(express.json({ limit: "100kb" }));
 app.use(express.urlencoded({ extended: true, limit: "100kb" }));
 app.use(cookieParser());
-app.use(express.static("public"));
+app.use(express.static("src/public"));
 
 
 app.use("/api/v1/taskly/todo", todoRouter);
 app.use("/api/v1/taskly/subtodo", subtodoRouter);
 app.use("/api/v1/taskly/sse", notificationRouter);
 app.use("/api/v1/taskly/push", pushNotificationRouter);
+
+// Serve service worker and manifest with proper headers
+app.get("/sw.js", (req, res) => {
+  res.setHeader("Content-Type", "application/javascript");
+  res.setHeader("Cache-Control", "no-cache, no-store, must-revalidate");
+  res.setHeader("Service-Worker-Allowed", "/");
+  res.sendFile("sw.js", { root: "src/public" });
+});
+
+app.get("/manifest.json", (req, res) => {
+  res.setHeader("Content-Type", "application/json");
+  res.setHeader("Cache-Control", "public, max-age=31536000");
+  res.sendFile("manifest.json", { root: "src/public" });
+});
+
+// Health check endpoint
+app.get("/health", (req, res) => {
+  res.json({ 
+    status: "ok", 
+    timestamp: new Date().toISOString(),
+    service: "taskly-backend"
+  });
+});
 
 
 export default app;
